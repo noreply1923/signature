@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SPRSS Email Signature Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 650px; margin: 40px auto; padding: 0 20px; color: #1E1B1B; }
+    .controls { background: #F4F7F4; border: 1px solid #D0DDD0; border-radius: 8px; padding: 20px; margin-bottom: 28px; }
+    .controls h2 { margin: 0 0 12px 0; color: #25800E; font-size: 18px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+    .field input { width: 100%; max-width: 360px; padding: 8px 10px; font-size: 14px; border: 1px solid #BDBDBD; border-radius: 4px; }
+    button { background: #25800E; color: #FFFFFF; border: none; padding: 10px 18px; font-size: 14px; font-weight: bold; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #1D660B; }
+    #status { margin-left: 12px; font-size: 13px; font-weight: bold; color: #25800E; }
+    .preview-box { border: 1px dashed #BDBDBD; padding: 20px; border-radius: 8px; background: #FFFFFF; }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <h2>SPRSS Staff Email Signature Generator</h2>
+    <div class="field">
+      <label for="nameInput">Full Name</label>
+      <input type="text" id="nameInput" placeholder="e.g. Jane Smith" oninput="updatePreview()">
+    </div>
+    <div class="field">
+      <label for="titleInput">Job Title</label>
+      <input type="text" id="titleInput" placeholder="e.g. Mathematics Teacher" oninput="updatePreview()">
+    </div>
+    <button type="button" onclick="copySignature()">Copy Signature</button>
+    <span id="status"></span>
+  </div>
+
+  <div class="preview-box" id="signature-capture">
+    <table style="width: 100%; max-width: 550px; font-family: Inter, Arial, sans-serif; border-collapse: collapse;" role="presentation" border="0" cellpadding="0" cellspacing="0">
+      <tr>
+        <td style="padding: 0;">
+          <table style="width: 100%;" role="presentation" border="0" cellpadding="0" cellspacing="0">
+            <tr>
+              <td style="width: 100px; padding-left: 20px; padding-right: 0px; vertical-align: middle;">
+                <a href="https://stpats.bc.ca">
+                  <img id="sig-logo" src="logo.png" alt="Saint Patrick Regional Secondary School Logo" width="80" style="display: block; width: 80px; height: auto; border: 0;">
+                </a>
+              </td>
+              <td style="width: 1px; background-color: #A09F9F; vertical-align: middle; padding: 0;">
+                <div style="height: 100%;"></div>
+              </td>
+              <td style="padding-left: 15px; vertical-align: middle; line-height: 1.5;">
+                <p style="margin: 0; padding: 0;">
+                  <span id="sig-name" style="font-size: 13pt; font-weight: bold; color: #25800E;">[Your Name]</span><br>
+                  <span id="sig-title" style="font-size: 11pt; color: #1E1B1B;">[Your Title]</span><br>
+                  <span style="font-size: 11pt; font-weight: bold; color: #25800E;">Saint Patrick Regional Secondary School</span><br>
+                  <a href="https://stpats.bc.ca" style="color: #E7AC36; text-decoration: none;">
+                    <span style="font-size: 11pt; font-weight: bold; color: #E7AC36;">stpats.bc.ca</span>
+                  </a>
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding-top: 15px;">
+          <p style="margin: 0; padding: 0; font-style: italic; font-size: 9pt; color: #1E1B1B; line-height: 1.4;">
+            This email is intended only for the individual named above. Any distribution, use or copying of this email or the information it contains by anyone other than the intended recipient is unauthorized. If you have received this email in error, please delete the email and all attachments immediately.
+          </p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding-top: 10px;">
+          <p style="margin: 0; padding: 0; font-size: 9pt; color: #1E1B1B; line-height: 1.4;">
+            We are located on the traditional, ancestral, and unceded territory of the Musqueam, Squamish, and Tsleil-Waututh Nations.
+          </p>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.location.protocol.indexOf('http') === 0) {
+        var logo = document.getElementById('sig-logo');
+        logo.setAttribute('src', logo.src);
+      }
+    });
+
+    function updatePreview() {
+      var nameVal = document.getElementById('nameInput').value.trim();
+      var titleVal = document.getElementById('titleInput').value.trim();
+      document.getElementById('sig-name').textContent = nameVal || '[Your Name]';
+      document.getElementById('sig-title').textContent = titleVal || '[Your Title]';
+    }
+
+    async function copySignature() {
+      if (window.location.protocol.indexOf('http') === 0) {
+        var logo = document.getElementById('sig-logo');
+        logo.setAttribute('src', logo.src);
+      }
+      var container = document.getElementById('signature-capture');
+      var status = document.getElementById('status');
+      try {
+        var htmlBlob = new Blob([container.innerHTML.trim()], { type: 'text/html' });
+        var textBlob = new Blob([container.innerText.trim()], { type: 'text/plain' });
+        await navigator.clipboard.write([new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })]);
+      } catch (err) {
+        var range = document.createRange();
+        range.selectNodeContents(container);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        document.execCommand('copy');
+        sel.removeAllRanges();
+      }
+      status.textContent = 'Copied! Paste into Gmail Settings.';
+      setTimeout(function () { status.textContent = ''; }, 4000);
+    }
+  </script>
+</body>
+</html>
